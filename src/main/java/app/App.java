@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 public class App {
 
+    // todo: add exception handling
     public static void main(String[] args) {
 
         // Disable log messages from ffmpeg
@@ -40,8 +41,8 @@ public class App {
                     default ->
                             System.out.println("Invalid argument: " + args[i] + ". Enter 'asciify -help' to view usage.");
                 }
-            } catch (ArrayIndexOutOfBoundsException e) {
-                System.out.println("Invalid argument: " + args[i] + ". Enter 'asciify -help' to view usage.");
+            } catch (ArrayIndexOutOfBoundsException | IllegalArgumentException e) {
+                System.out.printf("Cannot parse argument: '%s'. Enter 'asciify -help' to view usage.", args[i]);
                 return;
             }
         }
@@ -50,7 +51,7 @@ public class App {
         ImageTransformer transformer = new ImageTransformer(palette, prefs);
         File srcFile = new File(source);
         if (!srcFile.exists())
-            System.out.printf("The file '%s' is inaccessible.", srcFile.getName());
+            System.out.printf("The file '%s' is inaccessible.\n", srcFile.getName());
         if (isVideo)
             processVideo(transformer, srcFile);
         else
@@ -88,7 +89,7 @@ public class App {
         try {
             System.out.write(result);
         } catch (IOException e) {
-            System.out.printf("Output error: '%s.'", e.getMessage());
+            System.out.printf("Output error: '%s.'\n", e.getMessage());
         }
     }
 
@@ -112,14 +113,12 @@ public class App {
             try {
                 grabber.start();
             } catch (IOException e) {
-                System.out.println("Cannot read the video: " + source);
+                System.out.printf("Cannot read the video: '%s'.\n", source);
             }
             out.write(clearFrame);
             out.write(newFrame);
 
             int frameDuration = (int) (1000 / grabber.getFrameRate());
-            System.out.println("Frame duration: " + frameDuration);
-            System.out.println("Frame rate: " + grabber.getFrameRate());
 
             long frameStart = System.currentTimeMillis();
 
@@ -141,9 +140,9 @@ public class App {
             out.close();
 
         } catch (IOException e) {
-            System.out.printf("Output error: '%s.'", e.getMessage());
+            System.out.printf("Output error: '%s.'\n", e.getMessage());
         } catch (InterruptedException e) {
-            System.out.println("Interrupted.");
+            System.out.println("Managing thread interrupted.");
         } finally {
             processingThread.interrupt();
         }

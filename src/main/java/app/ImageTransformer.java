@@ -24,6 +24,7 @@ public class ImageTransformer {
         this.width = prefs.width();
     }
 
+    // Main image transforming method
     public byte[] basicImageTransform(BufferedImage image) {
 
         int width = image.getWidth();
@@ -37,22 +38,22 @@ public class ImageTransformer {
         return basicRawFrameTransform(width, height, xStep, yStep, rgbArray);
     }
 
+    // Main video transforming method
     public void basicVideoTransform(FFmpegFrameGrabber grabber, BlockingQueue<byte[]> outputQueue) {
 
-        long transformStarted = System.currentTimeMillis();
         try (Java2DFrameConverter converter = new Java2DFrameConverter()) {
             Frame frame;
-            while ((frame = grabber.grabImage()) != null) {
-
+            while ((frame = grabber.grabImage()) != null)
                 outputQueue.put(basicImageTransform(converter.convert(frame)));
 
-            }
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException(e);
+        } catch (IOException e) {
+            System.out.println("Cannot read next video frame.");
+        } catch (InterruptedException e) {
+            System.out.println("Processing thread interrupted.");
         }
-        System.out.println("complete time: " + (System.currentTimeMillis() - transformStarted) / 1000); //1700
     }
 
+    // Frame transform from a pixel array
     private byte[] basicRawFrameTransform(int width, int height, int stepX, int stepY, int[] pixels) {
 
         byte[] buffer = new byte[(height / stepY + 1) * (width / stepX + 1) + (height / stepY + 1)];
@@ -72,6 +73,7 @@ public class ImageTransformer {
         return buffer;
     }
 
+    // One block transform (produces one symbol)
     private byte transformBlock(int[] pixels, int startX, int startY, int endX, int endY, int fullWidth) {
         long midColor = 0;
 

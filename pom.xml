@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.example</groupId>
     <artifactId>Asciify</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>0.2</version>
     <packaging>jar</packaging>
     <name>Archetype - Asciify</name>
     <url>http://maven.apache.org</url>
@@ -34,6 +34,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>3.5.0</version>
+
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -42,7 +43,7 @@
                         </goals>
                         <configuration>
 
-                            <!-- Set your main class -->
+                            <!-- specify main class -->
                             <transformers>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
@@ -50,7 +51,7 @@
                                 </transformer>
                             </transformers>
 
-                            <!-- IMPORTANT for JavaCV -->
+                            <!-- needed for java cv -->
                             <filters>
                                 <filter>
                                     <artifact>*:*</artifact>
